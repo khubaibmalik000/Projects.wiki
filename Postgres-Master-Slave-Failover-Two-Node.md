@@ -4,6 +4,8 @@ A scripted version of a two-node PostgreSQL 16 failover runbook: when the primar
 
 This is the adaptation of the [[Docker lab|Postgres-Master-Slave-Failover-Docker-Lab]] for two real/virtual Ubuntu hosts over SSH instead of two containers — same mechanics, real networking and `systemctl` instead of `docker exec`. Code lives in [`two-node/`](https://github.com/khubaibmalik000/Projects/tree/main/postgres-master-slave-failover/two-node) of the project.
 
+**Superseded by the [[VPS-Verified edition|Postgres-Master-Slave-Failover-VPS-Verified]]**, a separate project where this exact runbook was run for real against two Ubuntu VPS hosts and found to have 5 unhandled Debian/Ubuntu packaging gaps (`pg_rewind` off `PATH`, config split from `PGDATA`, `kill -9` undone by systemd, and more). This page still documents the reasoning behind the mechanics; the VPS-Verified project is the one to actually run.
+
 ```
 NODE_A (primary)  ── streaming replication ──▶  NODE_B (standby)
      port 5432                                       port 5432

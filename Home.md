@@ -21,6 +21,7 @@ Two projects are richer case studies of real production work — **[[APM Enablem
 | [[Postgres S3 Backup Pipeline|Postgres-S3-Backup-Pipeline]] | WAL archiving + weekly full backups shipped to S3 for point-in-time recovery |
 | [[Postgres Master Slave Failover — Docker Lab|Postgres-Master-Slave-Failover-Docker-Lab]] | The original, actually-tested two-container failover lab: promote a streaming standby, then safely rejoin the old primary via `pg_rewind` without split-brain |
 | [[Postgres Master Slave Failover — Two-Node|Postgres-Master-Slave-Failover-Two-Node]] | Same runbook adapted to two real/virtual Ubuntu hosts over SSH instead of two containers |
+| [[Postgres Master Slave Failover — VPS-Verified|Postgres-Master-Slave-Failover-VPS-Verified]] | The two-node runbook run for real against two Ubuntu VPS hosts — 5 Debian/Ubuntu packaging gaps found and fixed (pg_rewind off PATH, config split from PGDATA, systemd undoing `kill -9`, and more) |
 | [[MariaDB Date Based Cleanup|MariaDB-Date-Based-Cleanup]] | Interactive preview-then-confirm script for safely purging old rows |
 | [[MySQL Uptime Watchdog|MySQL-Uptime-Watchdog]] | Bash daemon pinging MySQL/MariaDB, Telegram alerts on state transitions only |
 
