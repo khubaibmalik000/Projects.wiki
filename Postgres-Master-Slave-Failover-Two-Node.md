@@ -1,6 +1,8 @@
-# PostgreSQL Master-Slave Failover & Recovery
+# PostgreSQL Master-Slave Failover & Recovery — Two-Node Variant
 
 A scripted version of a two-node PostgreSQL 16 failover runbook: when the primary goes down, the streaming standby is promoted to take writes, and — critically — the old primary is safely folded back in afterward as a standby of the new one, using `pg_rewind` instead of a full re-sync. The interesting engineering isn't the promotion (`pg_promote()` is a one-liner); it's the rejoin, which is where split-brain and data-loss risk actually live.
+
+This is the adaptation of the [[Docker lab|Postgres-Master-Slave-Failover-Docker-Lab]] for two real/virtual Ubuntu hosts over SSH instead of two containers — same mechanics, real networking and `systemctl` instead of `docker exec`. Code lives in [`two-node/`](https://github.com/khubaibmalik000/Projects/tree/main/postgres-master-slave-failover/two-node) of the project.
 
 ```
 NODE_A (primary)  ── streaming replication ──▶  NODE_B (standby)
@@ -58,7 +60,7 @@ A few scripts refuse to run rather than silently doing something destructive on 
 
 ## The orchestrator: making the drill actually repeatable
 
-The runbook this is based on is written as a sequence of "SSH into NODE_A, run this; SSH into NODE_B, run that." That's fine once, under supervision — it's not something you can run as a regular game-day exercise without it becoming its own maintenance burden. `orchestrate/failover-drill.sh` collapses the whole sequence into one command run from a control machine:
+The runbook this is based on is written as a sequence of "SSH into NODE_A, run this; SSH into NODE_B, run that." That's fine once, under supervision — it's not something you can run as a regular game-day exercise without it becoming its own maintenance burden. `two-node/orchestrate/failover-drill.sh` collapses the whole sequence into one command run from a control machine:
 
 ```bash
 deploy_scripts "$NODE_A_HOST"
@@ -74,12 +76,12 @@ It `scp`s the scripts to both nodes rather than duplicating their logic inline o
 
 - **`pg_rewind` only works if the source has `wal_log_hints = on` or data checksums enabled.** `01-setup-primary.sh` sets `wal_log_hints = on` as part of initial primary setup for exactly this reason — without it, `pg_rewind` fails outright when you actually need it during an incident, not at setup time when it's cheap to fix.
 - **The drill script's `kill -9` step is real, not simulated-safe.** It's gated behind an explicit `--yes` on the whole script, but it does actually kill PostgreSQL on `NODE_A` — this should only be pointed at staging/test nodes, per the runbook's own hardening notes.
-- **`config.env` holds `REPLICATOR_PASSWORD` in plaintext** and is deliberately git-ignored (`postgres-master-slave-failover/.gitignore`) rather than committed — the `.example` file is the only thing checked in.
+- **`config.env` holds `REPLICATOR_PASSWORD` in plaintext** and is deliberately git-ignored (`two-node/.gitignore`) rather than committed — the `.example` file is the only thing checked in.
 - **`wal_keep_size = 512MB` is a fixed buffer, not WAL archiving.** If NODE_A is down long enough that NODE_B recycles WAL past that point before NODE_A rejoins, `pg_rewind` can still work (it doesn't need continuous WAL, just the divergence point), but a genuinely stale rejoin is a case where WAL archiving (pgBackRest/WAL-G) is the more robust answer — noted in the production-hardening section of the README, not solved by these scripts.
 
 ## Requirements
 
-Two Ubuntu 22.04 hosts on the same PostgreSQL major version, reachable on TCP 5432 and SSH from a control machine · SSH key access for `orchestrate/failover-drill.sh` · `wal_log_hints = on` on the primary (set automatically by `01-setup-primary.sh`).
+Two Ubuntu 22.04 hosts on the same PostgreSQL major version, reachable on TCP 5432 and SSH from a control machine · SSH key access for `two-node/orchestrate/failover-drill.sh` · `wal_log_hints = on` on the primary (set automatically by `01-setup-primary.sh`).
 
 ## Production hardening
 
@@ -87,7 +89,7 @@ Two Ubuntu 22.04 hosts on the same PostgreSQL major version, reachable on TCP 54
 - `sslmode=verify-full` and real certificates — replication between real hosts should never be plaintext.
 - Restrict `pg_hba.conf` and firewall rules to exact peer IPs, never `0.0.0.0/0`.
 - Monitor `pg_stat_replication` and lag; alert on WAL receiver disconnects.
-- Run `orchestrate/failover-drill.sh` regularly against staging — a failover procedure that's only ever been read, not run, is untested.
+- Run `two-node/orchestrate/failover-drill.sh` regularly against staging — a failover procedure that's only ever been read, not run, is untested.
 
 ---
 [[Home]]
