@@ -3,8 +3,9 @@
 A real, tested implementation of the core AIOps loop — **detect →
 correlate → rank root cause → remediate** — over streaming metric and log
 telemetry. No managed ML platform, no vendor agent: plain Python
-(FastAPI + SQLAlchemy + scikit-learn), a 42-test pytest suite, Docker
-Compose, and Kubernetes manifests. This page goes deeper than the
+(FastAPI + SQLAlchemy + scikit-learn), 53 tests across the server and a
+standalone node agent, Docker Compose, and Kubernetes manifests. This page
+goes deeper than the
 [project README](https://github.com/khubaibmalik000/Projects/tree/main/aiops-incident-intelligence-platform)
 into why each algorithm is built the way it is, and a couple of gotchas
 that only showed up once real (synthetic but realistic) data was run
@@ -163,6 +164,35 @@ empty, table-less database — per thread. `aiops.db.make_engine` now
 detects the in-memory URL and forces `StaticPool` so every thread shares
 the one real connection. Worth knowing if you ever reach for
 `sqlite:///:memory:` in your own SQLAlchemy + threaded-framework project.
+
+## Connecting real servers: the node agent
+
+The API only ever accepts data that's pushed to it — it has no scraper
+and doesn't discover anything on its own. `agent/` is a standalone
+package (`psutil` + stdlib only — no FastAPI/SQLAlchemy/scikit-learn, so
+it doesn't drag the whole platform onto an edge node) that runs on a real
+server: it collects CPU/memory/disk metrics on an interval, optionally
+tails a log file, and forwards both to a running API instance via
+`urllib`-based HTTP with linear-backoff retry so a brief network blip or
+API restart doesn't kill the agent loop.
+
+It was verified against a genuinely running API instance, not just its
+own mocked unit tests: a live `uvicorn` process on one port, the real
+`aiops-node-agent` console script pointed at it, and the server's access
+log showing a string of real `POST /v1/metrics 200 OK` entries carrying
+this sandbox's actual CPU/memory/disk numbers. Zero incidents were raised
+in that run, which is the *correct* outcome — the sandbox was idle, so
+nothing crossed an anomaly threshold — but "zero incidents" alone doesn't
+distinguish "detector correctly saw nothing anomalous" from "the agent's
+data never arrived," so the check that mattered was the server's own
+request log, not the incidents endpoint.
+
+Wiring multiple agents into one correlated picture just means giving each
+one a distinct `AIOPS_AGENT_ENTITY` and having any one of them register
+`AIOPS_AGENT_TOPOLOGY_EDGES` matching those names — edges are additive
+across agents, and the names have to line up exactly with what the
+correlation engine (above) sees, or two genuinely related services won't
+get merged into one incident.
 
 ## Verifying it end-to-end
 

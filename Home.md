@@ -8,7 +8,7 @@ Two projects are richer case studies of real production work — **[[APM Enablem
 
 | Page | What it covers |
 |---|---|
-| [[AIOps Incident Intelligence Platform|AIOps-Incident-Intelligence-Platform]] | EWMA/z-score + Isolation Forest anomaly detection, Drain-inspired log template mining, dependency-graph alert correlation with root-cause ranking, and a dry-run-by-default remediation engine — FastAPI + SQLAlchemy/Postgres, 42-test pytest suite, Docker Compose, Kubernetes manifests |
+| [[AIOps Incident Intelligence Platform|AIOps-Incident-Intelligence-Platform]] | EWMA/z-score + Isolation Forest anomaly detection, Drain-inspired log template mining, dependency-graph alert correlation with root-cause ranking, and a dry-run-by-default remediation engine — FastAPI + SQLAlchemy/Postgres server plus a standalone node agent for real metric/log collection, 53 tests, Docker Compose, Kubernetes manifests |
 
 ## Observability & APM
 
