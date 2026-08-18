@@ -4,6 +4,12 @@ A collection of DevOps / infrastructure automation projects — backup pipelines
 
 Two projects are richer case studies of real production work — **[[APM Enablement|APM-Enablement]]** (Datadog APM rollout for First Dollar) and **[[Chef to Ansible Migration|Chef-to-Ansible-Migration]]** (HPC estate re-platform for Eli Lilly) — and are the deepest pages in this wiki. The rest are smaller, self-contained ops/scripting projects.
 
+## AIOps & Anomaly Detection
+
+| Page | What it covers |
+|---|---|
+| [[AIOps Incident Intelligence Platform|AIOps-Incident-Intelligence-Platform]] | EWMA/z-score + Isolation Forest anomaly detection, Drain-inspired log template mining, dependency-graph alert correlation with root-cause ranking, and a dry-run-by-default remediation engine — FastAPI + SQLAlchemy/Postgres, 42-test pytest suite, Docker Compose, Kubernetes manifests |
+
 ## Observability & APM
 
 | Page | What it covers |
